@@ -1,6 +1,6 @@
 # Huerto Hogar
 
-Huerto Hogar es una tienda de ejemplo para comprar frutas, verduras y otros productos frescos. La versión que se usa actualmente está hecha con React.
+Huerto Hogar es una tienda de ejemplo para comprar frutas, verduras y otros productos frescos. El repositorio incluye el frontend React y un backend REST separado con Spring Boot. El frontend todavía conserva su modo local de demostración: no está conectado al backend.
 
 El proyecto permite recorrer la tienda, agregar productos al carrito y simular una compra. También tiene pantallas para los perfiles de administrador y vendedor. Las compras son de prueba: no se cobra dinero ni se envían pedidos reales.
 
@@ -97,3 +97,4 @@ Estas cuentas sirven para probar las pantallas. Los permisos y las compras son p
 
 - `frontend-react`: la versión actual del sitio. Usa esta carpeta para ejecutar el proyecto.
 - `frontend-antiguo`: la versión anterior, guardada como referencia. No necesitas usarla para abrir el sitio actual.
+- `backend`: API Spring Boot, persistencia MySQL, autenticación JWT y documentación Swagger. Consulta [backend/README.md](backend/README.md) para configurarla y ejecutarla.
