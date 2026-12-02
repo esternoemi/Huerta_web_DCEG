@@ -66,7 +66,6 @@ export function CartProvider({ children }) {
 
   const guardarCarritoActualizado = useCallback((carrito) => {
     try {
-      const productos = productService.listar();
       const lineas = calcularLineas(carrito, productos);
       guardarLista(CLAVE, carrito);
       setEstado({
@@ -80,7 +79,7 @@ export function CartProvider({ children }) {
       setEstado((actual) => ({ ...actual, error: obtenerMensaje(error) }));
       throw error;
     }
-  }, []);
+  }, [productos]);
 
   const agregar = useCallback(
     (id, cantidad) => {
@@ -89,7 +88,8 @@ export function CartProvider({ children }) {
           throw new Error(estado.error);
         }
 
-        const producto = productService.buscar(id);
+        const producto =
+          productos.find((item) => item.id === id) ?? null;
         const carrito = agregarLinea(estado.carrito, producto, cantidad);
         guardarCarritoActualizado(carrito);
       } catch (error) {
@@ -97,7 +97,7 @@ export function CartProvider({ children }) {
         throw error;
       }
     },
-    [estado, guardarCarritoActualizado],
+    [estado, guardarCarritoActualizado, productos],
   );
 
   const cambiarCantidad = useCallback(
@@ -107,7 +107,8 @@ export function CartProvider({ children }) {
           throw new Error(estado.error);
         }
 
-        const producto = productService.buscar(id);
+        const producto =
+          productos.find((item) => item.id === id) ?? null;
         const carrito = cambiarCantidadLinea(
           estado.carrito,
           producto,
@@ -119,7 +120,7 @@ export function CartProvider({ children }) {
         throw error;
       }
     },
-    [estado, guardarCarritoActualizado],
+    [estado, guardarCarritoActualizado, productos],
   );
 
   const quitar = useCallback(

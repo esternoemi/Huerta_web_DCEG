@@ -2,6 +2,7 @@ import { calcularLineas } from "./cartService.js";
 import { validarCheckout } from "./checkoutService.js";
 import { productService } from "./productService.js";
 import { guardarLista, leerLista } from "./storage.js";
+import { apiRequest } from "./apiClient.js";
 
 const CLAVE_ORDENES = "huertaOrdenesReact";
 const CLAVE_CARRITO = "huertaCarrito";
@@ -72,6 +73,27 @@ function crearId(ordenes) {
 }
 
 export const orderService = {
+  async listarApi() {
+    const datos = await apiRequest("/v1/orders");
+    const lista = Array.isArray(datos)
+      ? datos
+      : datos?.content ?? datos?.items ?? datos?.ordenes ?? [];
+    return lista.map((orden) => ({ ...orden, id: String(orden.id) }));
+  },
+
+  async buscarApi(id) {
+    const orden = await apiRequest(`/v1/orders/${encodeURIComponent(id)}`);
+    return { ...orden, id: String(orden.id) };
+  },
+
+  async crearApi(datosCheckout) {
+    const orden = await apiRequest("/v1/orders", {
+      method: "POST",
+      body: JSON.stringify(datosCheckout),
+    });
+    return { ...orden, id: String(orden.id) };
+  },
+
   listar() {
     return leerOrdenes();
   },

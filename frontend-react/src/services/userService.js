@@ -1,4 +1,5 @@
 import { guardarLista, leerLista } from "./storage.js";
+import { apiRequest } from "./apiClient.js";
 
 const CLAVE = "huertaUsuariosReact";
 const ROLES = new Set(["cliente", "vendedor", "administrador"]);
@@ -138,6 +139,35 @@ function validarUnicidad(usuarios, usuario, idActual = null) {
 }
 
 export const userService = {
+  async listarApi() {
+    const datos = await apiRequest("/v1/users");
+    const lista = Array.isArray(datos)
+      ? datos
+      : datos?.content ?? datos?.items ?? datos?.usuarios ?? [];
+    return lista.map((usuario) => ({ ...usuario, id: String(usuario.id) }));
+  },
+
+  async buscarApi(id) {
+    const usuario = await apiRequest(`/v1/users/${encodeURIComponent(id)}`);
+    return { ...usuario, id: String(usuario.id) };
+  },
+
+  async actualizarApi(id, datos) {
+    const usuario = await apiRequest(`/v1/users/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(datos),
+    });
+    return { ...usuario, id: String(usuario.id) };
+  },
+
+  async crearApi(datos) {
+    const usuario = await apiRequest("/v1/users", {
+      method: "POST",
+      body: JSON.stringify(datos),
+    });
+    return { ...usuario, id: String(usuario.id) };
+  },
+
   listar() {
     return leerTodos().map(perfilPublico);
   },

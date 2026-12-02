@@ -1,11 +1,19 @@
 import { categoriasIniciales } from "../data/seedData.js";
 import { productService } from "./productService.js";
 import { guardarLista, leerLista } from "./storage.js";
+import { apiRequest } from "./apiClient.js";
 
 const CLAVE = "huertaCategorias";
 
 function leerTodas() {
   return leerLista(CLAVE, categoriasIniciales);
+}
+
+function normalizarLista(datos) {
+  const lista = Array.isArray(datos)
+    ? datos
+    : datos?.content ?? datos?.items ?? datos?.categorias ?? [];
+  return lista.map((categoria) => ({ ...categoria, id: String(categoria.id) }));
 }
 
 function validarCategoria(categoria) {
@@ -24,6 +32,34 @@ function validarCategoria(categoria) {
 }
 
 export const categoryService = {
+  async listarApi() {
+    return normalizarLista(await apiRequest("/v1/categories"));
+  },
+
+  async buscarApi(id) {
+    return apiRequest(`/v1/categories/${encodeURIComponent(id)}`);
+  },
+
+  async crearApi(categoria) {
+    return apiRequest("/v1/categories", {
+      method: "POST",
+      body: JSON.stringify(categoria),
+    });
+  },
+
+  async actualizarApi(id, cambios) {
+    return apiRequest(`/v1/categories/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(cambios),
+    });
+  },
+
+  async eliminarApi(id) {
+    await apiRequest(`/v1/categories/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  },
+
   listar() {
     return leerTodas();
   },

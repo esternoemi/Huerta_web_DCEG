@@ -1,6 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { UserContext } from "./userContext.js";
 import { userService } from "../services/userService.js";
+import { apiHabilitada } from "../services/apiClient.js";
 
 function obtenerMensaje(error) {
   return error instanceof Error ? error.message : "Error desconocido.";
@@ -17,7 +18,30 @@ function cargarUsuarios() {
 export function UserProvider({ children }) {
   const [estado, setEstado] = useState(cargarUsuarios);
 
-  const recargar = useCallback(() => {
+  useEffect(() => {
+    if (!apiHabilitada()) {
+      return;
+    }
+    let activo = true;
+    userService
+      .listarApi()
+      .then((usuarios) => {
+        if (activo) setEstado({ usuarios, error: null });
+      })
+      .catch((error) => {
+        if (activo) setEstado({ usuarios: [], error: obtenerMensaje(error) });
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  const recargar = useCallback(async () => {
+    if (apiHabilitada()) {
+      const usuarios = await userService.listarApi();
+      setEstado({ usuarios, error: null });
+      return usuarios;
+    }
     try {
       const usuarios = userService.listar();
       setEstado({ usuarios, error: null });
@@ -29,14 +53,28 @@ export function UserProvider({ children }) {
   }, []);
 
   const crear = useCallback(async (datos) => {
-    const usuario = await userService.crear(datos);
-    setEstado({ usuarios: userService.listar(), error: null });
+    const usuario = apiHabilitada()
+      ? await userService.crearApi(datos)
+      : await userService.crear(datos);
+    setEstado({
+      usuarios: apiHabilitada()
+        ? await userService.listarApi()
+        : userService.listar(),
+      error: null,
+    });
     return usuario;
   }, []);
 
   const actualizar = useCallback(async (id, datos) => {
-    const usuario = await userService.actualizar(id, datos);
-    setEstado({ usuarios: userService.listar(), error: null });
+    const usuario = apiHabilitada()
+      ? await userService.actualizarApi(id, datos)
+      : await userService.actualizar(id, datos);
+    setEstado({
+      usuarios: apiHabilitada()
+        ? await userService.listarApi()
+        : userService.listar(),
+      error: null,
+    });
     return usuario;
   }, []);
 

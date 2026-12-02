@@ -12,7 +12,11 @@ function rutaInicio(usuario) {
 }
 
 export function RequireRole({ role }) {
-  const { usuario } = useAuth();
+  const { usuario, error } = useAuth();
+
+  if (error && /401|sesión|token|autentic/i.test(error)) {
+    return <Navigate to="/login" replace />;
+  }
 
   if (!usuario) {
     return <Navigate to="/login" replace />;
