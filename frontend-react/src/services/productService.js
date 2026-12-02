@@ -1,5 +1,6 @@
 import { productosIniciales } from "../data/seedData.js";
 import { guardarLista, leerLista } from "./storage.js";
+import { apiRequest } from "./apiClient.js";
 
 const CLAVE = "huertaProductos";
 
@@ -9,6 +10,16 @@ function leerTodos() {
 
 function guardarTodos(productos) {
   guardarLista(CLAVE, productos);
+}
+
+function normalizarLista(datos) {
+  const lista = Array.isArray(datos)
+    ? datos
+    : datos?.content ?? datos?.items ?? datos?.productos ?? [];
+  return lista.map((producto) => ({
+    ...producto,
+    id: String(producto.id),
+  }));
 }
 
 function validarProducto(producto) {
@@ -67,6 +78,40 @@ function validarProducto(producto) {
 }
 
 export const productService = {
+  async listarApi() {
+    const datos = await apiRequest("/v1/products");
+    return normalizarLista(datos);
+  },
+
+  async buscarApi(id) {
+    return apiRequest(`/v1/products/${encodeURIComponent(id)}`);
+  },
+
+  async crearApi(producto) {
+    const creado = await apiRequest("/v1/products", {
+      method: "POST",
+      body: JSON.stringify(producto),
+    });
+    return { ...creado, id: String(creado.id) };
+  },
+
+  async actualizarApi(id, cambios) {
+    const actualizado = await apiRequest(
+      `/v1/products/${encodeURIComponent(id)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(cambios),
+      },
+    );
+    return { ...actualizado, id: String(actualizado.id) };
+  },
+
+  async eliminarApi(id) {
+    await apiRequest(`/v1/products/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  },
+
   listar() {
     return leerTodos();
   },

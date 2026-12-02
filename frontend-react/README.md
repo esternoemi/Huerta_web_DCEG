@@ -1,16 +1,67 @@
-# React + Vite
+# Huerto Hogar - Frontend React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación React de la tienda Huerto Hogar. Incluye catálogo público, carrito, checkout,
+registro, administración y panel de vendedor.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 o superior.
+- Backend Spring Boot iniciado si se activa el modo API.
+- npm.
 
-## React Compiler
+## Instalación
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+La aplicación abre normalmente en `http://localhost:5173`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Conectar el backend
+
+Copia `.env.example` como `.env` y configura la URL real:
+
+```env
+VITE_API_URL=http://localhost:8080
+```
+
+Sin `VITE_API_URL`, el frontend conserva el modo de demostración local.
+No debe usarse el modo local como autenticación real.
+
+## Integración HTTP
+
+Las solicitudes están centralizadas en `src/services/apiClient.js`.
+
+- Envía `Authorization: Bearer <token>` cuando existe una sesión JWT.
+- Maneja respuestas `400`, `401`, `403`, `404` y `500`.
+- Inicia cierre de sesión ante `401`.
+- Los contratos de servicios están preparados en `src/services`.
+
+Rutas REST previstas:
+
+- `/v1/auth/login`
+- `/v1/auth/register`
+- `/v1/auth/me`
+- `/v1/products`
+- `/v1/categories`
+- `/v1/users`
+- `/v1/orders`
+
+## Roles
+
+- Administrador: acceso a `/admin`.
+- Vendedor: acceso a `/vendedor/productos` y `/vendedor/ordenes`.
+- Cliente: navegación pública, carrito y compra.
+
+Las rutas React son una protección de interfaz. Spring Security debe proteger también
+todos los recursos administrativos en el backend.
+
+## Comandos
+
+```bash
+npm test
+npm run lint
+npm run build
+npm run dev
+```
